@@ -190,7 +190,7 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 <script>
 {
 const RAW=`__DATA__`;
-const SONGS=RAW.trim().split('\n').map((l,i)=>{const p=l.split('|');return{id:i,t:p[0],a:p[1],y:+p[2],sp:p[3]}});
+const SONGS=RAW.trim().split('\n').map((l,i)=>{const p=l.split('|');return{id:i,t:p[0],a:p[1],y:+p[2],sp:p[3],dz:/^\d+$/.test(p[4]||'')?p[4]:''}});
 const BYSP=new Map(SONGS.map(s=>[s.sp,s]));
 const DEC={1940:['#8a6a3f','#fff'],1950:['#7a5cc4','#fff'],1960:['#2f7fc9','#fff'],1970:['#f0b429','#1d1310'],1980:['#e0457b','#fff'],1990:['#159a83','#fff'],2000:['#ef6c2e','#fff'],2010:['#3d55d1','#fff'],2020:['#9cc93a','#1d1310']};
 const $=s=>document.querySelector(s);
@@ -261,25 +261,65 @@ const MSG={
   PREMIUM_REQUIRED:'Esta cuenta de Spotify no es Premium. Hace falta Premium para que Quisper elija la canción.',
   '403':'Spotify todavía no deja usar esta cuenta con Quisper. Pide que agreguen tu correo de Spotify a Quisper (y revisa que la cuenta sea Premium), o conecta este celular con una cuenta ya agregada.'
 };
-const A={state:'idle',id:null,msg:''};
-function prep(s){A.id=s.id;A.state='idle';A.msg=''}
-async function toggle(){
-  const s=song(A.id);if(!s)return;
-  const was=A.state;A.state='loading';A.msg='';refreshDeck();
+const A={state:'idle',id:null,msg:'',src:'',dzUrl:'',dzFor:null};
+let dzOnly=false;            // Spotify refused this account: use Deezer previews for the session
+const au=new Audio();au.preload='auto';
+au.onended=()=>{if(A.src==='dz'&&A.state==='playing'){A.state='idle';refreshDeck()}};
+const useDz=s=>!connected()||dzOnly;
+/* Deezer has no CORS, so ask for the track by JSONP. Its preview links are signed and expire:
+   fetch one when the card is scanned, and again if it fails. */
+let jpn=0;
+function dzPreview(s){return new Promise((ok,no)=>{
+  const cb='__dz'+(++jpn),sc=document.createElement('script');
+  const done=()=>{clearTimeout(tm);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()};
+  const tm=setTimeout(()=>{done();no(new Error('timeout'))},9000);
+  window[cb]=d=>{done();d&&d.preview?ok(d.preview):no(new Error('nopreview'))};
+  sc.onerror=()=>{done();no(new Error('net'))};
+  sc.src='https://api.deezer.com/track/'+s.dz+'?output=jsonp&callback='+cb;document.head.appendChild(sc);
+})}
+function prefetch(s){A.dzUrl='';A.dzFor=null;if(s.dz)dzPreview(s).then(u=>{if(A.id===s.id){A.dzUrl=u;A.dzFor=s.id}}).catch(()=>{})}
+function prep(s){au.pause();A.id=s.id;A.state='idle';A.msg='';A.src='';prefetch(s)}
+function toggle(){const s=song(A.id);if(!s)return;return useDz(s)?toggleDz(s):toggleSp(s)}
+async function toggleDz(s){
+  const was=A.state;
+  if(was==='playing'){au.pause();A.state='paused';refreshDeck();return}
+  if(was==='paused'){A.state='playing';refreshDeck();au.play().catch(()=>{A.state='paused';refreshDeck()});return}
+  if(!s.dz){A.msg='Esta canción no tiene adelanto. Solo suena con Spotify Premium.';refreshDeck();return}
+  A.msg='';A.src='dz';
+  let p=null;
+  // play() must start inside the tap on iPhone: use the link fetched at scan time if we have it
+  if(A.dzUrl&&A.dzFor===s.id){au.src=A.dzUrl;p=au.play()}
+  A.state='loading';refreshDeck();
+  try{
+    try{if(!p)throw 0;await p}
+    catch(e){if(e&&e.name==='NotAllowedError')throw e;const u=await dzPreview(s);A.dzUrl=u;A.dzFor=s.id;au.src=u;await au.play()}
+    A.state='playing';
+  }catch(e){A.state='idle';A.dzUrl='';
+    A.msg=e&&e.name==='NotAllowedError'?'Toca Escuchar otra vez.':'No se pudo cargar el adelanto. Revisa tu internet y prueba otra vez.'}
+  if(A.id===s.id)refreshDeck();
+}
+async function toggleSp(s){
+  const was=A.state;A.state='loading';A.msg='';A.src='sp';refreshDeck();
   try{
     const dev=await device();
     if(was==='playing'){await api('PUT','/me/player/pause?device_id='+encodeURIComponent(dev));A.state='paused'}
     else if(was==='paused'){await api('PUT','/me/player/play?device_id='+encodeURIComponent(dev));A.state='playing'}
     else{await api('PUT','/me/player/play?device_id='+encodeURIComponent(dev),{uris:['spotify:track:'+s.sp]});A.state='playing'}
-  }catch(e){A.state=was==='playing'?'playing':(was==='paused'?'paused':'idle');A.msg=MSG[e.code]||('Spotify no respondió: '+e.message+'. Prueba otra vez.');if(e.code==='login')updSp()}
+  }catch(e){
+    A.state=was==='playing'?'playing':(was==='paused'?'paused':'idle');
+    if((e.code==='403'||e.code==='PREMIUM_REQUIRED')&&was==='idle'){dzOnly=true;A.state='idle';A.src='';
+      A.msg='Spotify no deja usar esta cuenta con Quisper. Toca Escuchar para oír un adelanto de 30 segundos.'}
+    else{A.msg=MSG[e.code]||('Spotify no respondió: '+e.message+'. Prueba otra vez.');if(e.code==='login')updSp()}
+  }
   if(A.id===s.id)refreshDeck();
 }
 function stopAudio(){
-  if(A.state==='playing')device().then(d=>api('PUT','/me/player/pause?device_id='+encodeURIComponent(d))).catch(()=>{});
-  A.state='idle';A.id=null;A.msg='';
+  if(A.src==='sp'&&A.state==='playing')device().then(d=>api('PUT','/me/player/pause?device_id='+encodeURIComponent(d))).catch(()=>{});
+  au.pause();A.state='idle';A.id=null;A.msg='';A.src='';
 }
 function playButtons(){
-  if(!connected())return `<button class="play" type="button" data-sp="1">Conectar Spotify</button>`;
+  const s=song(A.id);
+  if(s&&useDz(s)&&!s.dz)return `<button class="play" type="button" data-sp="1">Conectar Spotify</button><p class="alt" style="flex-basis:100%">${esc(A.msg||'Esta canción no tiene adelanto. Solo suena con Spotify Premium.')}</p>`;
   const lbl={idle:'▶ Escuchar',loading:'Un momento…',playing:'❚❚ Pausa',paused:'▶ Seguir'}[A.state];
   return `<button class="play" id="play" type="button" ${A.state==='loading'?'disabled':''}>${lbl}</button>${A.msg?`<p class="alt" style="flex-basis:100%">${esc(A.msg)}</p>`:''}`;
 }
@@ -331,8 +371,8 @@ function refreshDeck(){deckCards()}
 function deckCards(){
   const s=C.cur!==null?song(C.cur):null;let info;
   const scanIco=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>`;
-  if(!s)info=`<h2>Escanea una carta</h2><p>La canción sonará en tu Spotify, sin que Quisper muestre el título.</p><div class="row"><button class="play" id="scanBtn" type="button">${scanIco}Escanear carta</button></div>`;
-  else if(!C.shown)info=`<h2>¿De qué año es?</h2>${A.state==='playing'?'<span class="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Sonando en Spotify</span>':''}<div class="row">${playButtons()}</div><div class="row"><button class="play ghost" id="revealC" type="button">Revelar</button><button class="play ghost" id="scanBtn" type="button">Otra carta</button></div>`;
+  if(!s)info=`<h2>Escanea una carta</h2><p>La canción sonará sin que Quisper muestre el título.</p><div class="row"><button class="play" id="scanBtn" type="button">${scanIco}Escanear carta</button></div>`;
+  else if(!C.shown)info=`<h2>¿De qué año es?</h2>${A.state==='playing'?`<span class="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>${A.src==='dz'?'Adelanto de 30 segundos':'Sonando en Spotify'}</span>`:''}<div class="row">${playButtons()}</div><div class="row"><button class="play ghost" id="revealC" type="button">Revelar</button><button class="play ghost" id="scanBtn" type="button">Otra carta</button></div>`;
   else{const[bg,fg]=dec(s.y);info=`<div class="reveal" style="background:${bg};color:${fg}"><div class="yr">${s.y}</div><h2>${esc(s.t)}</h2><p>${esc(s.a)}</p></div><div class="row"><button class="play" id="scanBtn" type="button">${scanIco}Escanear otra</button></div>`}
   const d=$('#deck');d.classList.toggle('playing',A.state==='playing');
   d.innerHTML=`<div>${vinyl(s&&C.shown?String(s.y):'?',A.state==='playing')}</div><div class="info">${info}</div>`;
@@ -343,7 +383,7 @@ function deckCards(){
 function renderCards(){
   deckCards();
   $('#board').innerHTML=`<h2>Cómo se juega</h2><p class="sub">Nadie ve la canción hasta que la revelan.</p>
-   <ol class="steps"><li><span>Abre la app de Spotify en este celular. La primera vez, toca <strong>Conectar Spotify</strong> y acepta.</span></li><li><span>Toca <strong>Escanear carta</strong> y apunta al QR.</span></li><li><span>Toca <strong>Escuchar</strong>: suena en Spotify.</span></li><li><span>Coloca la carta en tu fila, sin voltearla, donde creas que va.</span></li><li><span>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</span></li></ol>`;
+   <ol class="steps"><li><span>¿Tienes Spotify Premium? Abre su app en este celular y, la primera vez, toca <strong>Conectar Spotify</strong>. Sin Spotify, suena un adelanto de 30 segundos.</span></li><li><span>Toca <strong>Escanear carta</strong> y apunta al QR.</span></li><li><span>Toca <strong>Escuchar</strong>: suena la canción.</span></li><li><span>Coloca la carta en tu fila, sin voltearla, donde creas que va.</span></li><li><span>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</span></li></ol>`;
 
 }
 function pickCard(s){C.cur=s.id;C.shown=false;prep(s);renderCards()}
