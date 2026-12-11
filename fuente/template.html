@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d8371f">
+<title>Quisper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* VOICE occasion: a party game played around one phone, warm and lively
+   IDEA a record shop counter: a turntable spins the mystery song, your timeline is a row of record sleeves
+   PICTURE the turntable with a spinning vinyl, label shows "?" then the year
+   COLOUR tomato red counter band, white sleeves area, decade-coloured sleeves, teal plinth
+   TYPE Archivo Black for years and titles + Archivo
+   LAYOUT laptop: red band with title and mode tabs, then turntable left / cards or timeline right; phone: title, turntable, rest */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170d0b);--ink:light-dark(#1d1310,#f7efea);--soft:light-dark(#6b5a54,#c4b3ab);--red:#d8371f;--redk:light-dark(#b62b16,#ff6a4f);--teal:#0f6f6b;--panel:light-dark(#fbf4f1,#22130f);--line:light-dark(#ead9d2,#3a2520)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffcf3f;outline-offset:2px}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+header{background:var(--red);color:#fff}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;max-width:1240px;margin:auto}
+h1{font:400 clamp(40px,6vw,56px)/1 'Archivo Black',sans-serif;letter-spacing:-.02em;margin:0}
+.top p{margin:6px 0 0;max-width:34em;opacity:.92}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgb(0 0 0/.2)}
+.tabs button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:800}
+.tabs button[aria-pressed=true]{background:#fff;color:#b62b16}
+.btn{min-height:44px;border-radius:999px;padding:0 20px;border:2px solid currentColor;background:transparent;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.light{background:#fff;color:#b62b16;border-color:#fff}
+.btn.sp{background:#1ed760;color:#06210f;border-color:#1ed760}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.players{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:18px auto 0}
+.players:empty{display:none}
+.chip{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:rgb(0 0 0/.18);font-weight:600}
+.chip b{display:grid;place-items:center;min-width:32px;height:32px;border-radius:999px;background:#fff;color:#b62b16;font:400 15px 'Archivo Black',sans-serif;padding:0 6px}
+.chip.on{background:#fff;color:#1d1310}
+.chip.on b{background:var(--red);color:#fff}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.deck{position:sticky;top:16px;background:var(--teal);color:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 0 #0a4f4c}
+.deck svg{display:block;width:100%;height:auto}
+.spin{transform-origin:150px 150px;animation:sp 1.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.info{min-height:136px;text-align:center;padding-top:6px}
+.info h2{font:400 26px/1.1 'Archivo Black',sans-serif;margin:4px 0}
+.info p{margin:2px 0}
+.big{font:400 52px/1 'Archivo Black',sans-serif}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:0;background:#ffcf3f;color:#1d1310;font-weight:800;font-size:18px;margin-top:8px;text-decoration:none}
+.play.ghost{background:transparent;color:#fff;border:2px solid #fff}
+.play:disabled{opacity:.6}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.alt{font-size:14px;opacity:.95;margin:10px 0 0}
+.verdict{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;font-weight:800}
+.yes{background:#ffcf3f;color:#1d1310}.no{background:#1d1310;color:#fff}
+.board h2{font:400 clamp(28px,3.4vw,40px)/1.05 'Archivo Black',sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.board .sub{color:var(--soft);margin:0 0 18px}
+.steps{margin:0 0 20px;padding-left:1.3em}
+.steps li{margin:6px 0}
+.line{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.empty{color:var(--soft);margin:0}
+.sl{width:118px;aspect-ratio:1;border-radius:10px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12),0 4px 0 rgb(0 0 0/.18);position:relative;overflow:hidden}
+.sl::after{content:"";position:absolute;right:-34px;top:-34px;width:84px;height:84px;border-radius:50%;background:rgb(0 0 0/.16)}
+.sl .y{font:400 30px/1 'Archivo Black',sans-serif;position:relative}
+.sl .t{font-weight:800;font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sl .a{display:block;font-size:13px;line-height:1.2;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl.mys{background:repeating-linear-gradient(135deg,#1d1310 0 10px,#2b1d19 10px 20px);color:#fff;align-items:center;justify-content:center;font:400 44px 'Archivo Black',sans-serif;cursor:pointer}
+.sl.bad{outline:4px solid var(--red);outline-offset:2px;opacity:.75}
+.sl.good{outline:4px solid #ffcf3f;outline-offset:2px}
+.gap{width:40px;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--soft);font-size:22px;font-weight:800}
+.gap:hover{border-color:var(--redk);color:var(--redk)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.note{max-width:1240px;margin:28px auto 0;color:var(--soft);font-size:13px}
+.ov{position:fixed;inset:0;background:rgb(20 8 6/.6);display:grid;place-items:center;padding:16px;z-index:5}
+.ov[hidden]{display:none}
+.card{background:var(--bg);color:var(--ink);border-radius:22px;padding:24px;width:min(500px,100%);max-height:100%;overflow:auto}
+.card h2{font:400 30px/1.1 'Archivo Black',sans-serif;margin:0 0 14px}
+.card label{display:block;font-weight:600;margin:12px 0 4px}
+.card input,.card select{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel)}
+.card ol{padding-left:1.2em;margin:0 0 8px}
+.card li{margin:6px 0}
+.uri{display:flex;gap:8px;align-items:center}
+.uri code{flex:1;padding:10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);overflow-wrap:anywhere;font-size:14px}
+.err{color:var(--redk);font-weight:600;margin:10px 0 0}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.win .sl{width:96px}
+.win .line{margin:14px 0}
+#scan{background:#0b0605;place-items:stretch;padding:0}
+.cam{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;color:#fff}
+.cam video{width:100%;height:100%;object-fit:cover;background:#000}
+.frame{position:absolute;left:50%;top:50%;width:min(64vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #ffcf3f;border-radius:22px;box-shadow:0 0 0 100vmax rgb(0 0 0/.45)}
+.camBar{padding:16px max(4vw,16px) calc(16px + env(safe-area-inset-bottom,0px));background:#0b0605;display:grid;gap:10px;text-align:center}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.deck{position:static;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}.info{text-align:left;min-height:0}.row{justify-content:flex-start}.big{font-size:40px}}
+@media(max-width:420px){.deck{grid-template-columns:110px minmax(0,1fr)}.sl{width:96px}.sl .y{font-size:24px}.gap{width:32px}.info h2{font-size:21px}.play{font-size:16px;padding:0 18px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div><h1>Quisper</h1><p>Canciones peruanas de 1913 a hoy. Escanea la carta, escucha sin ver el título y adivina el año.</p></div>
+    <div class="tools">
+      <button class="btn sp" id="spBtn" type="button">Conectar Spotify</button>
+    </div>
+  </div>
+</header>
+<div class="band">
+  <main>
+    <section class="deck" id="deck" aria-live="polite"></section>
+    <section class="board" id="board"></section>
+  </main>
+  <p class="note">222 canciones de la edición peruana. La música suena en tu app de Spotify (Premium) con la misma versión del QR de cada carta. Quisper nunca muestra el título; la app de Spotify sí, así que quien escanea no mira esa app.</p>
+</div>
+
+<div class="ov" id="spPanel" hidden>
+  <form class="card" id="spForm">
+    <h2>Conectar Spotify</h2>
+    <p id="spDone" style="margin-top:0" hidden>Este celular ya está conectado a Spotify. Puedes desconectarlo si quieres usar otra cuenta.</p>
+    <div id="spSetup">
+    <p style="margin-top:0">Se hace una sola vez en este celular. Necesitas Spotify Premium.</p>
+    <ol>
+      <li>En <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> crea una app llamada Quisper.</li>
+      <li>En «Redirect URIs» pega esta dirección:
+        <div class="uri"><code id="redir"></code><button class="btn" type="button" id="copyRedir">Copiar</button></div></li>
+      <li>Marca «Web API», guarda y copia el «Client ID».</li>
+    </ol>
+    <label for="cid">Client ID</label>
+    <input id="cid" autocomplete="off" spellcheck="false" placeholder="32 letras y números">
+    </div>
+    <p class="err" id="spErr" hidden></p>
+    <div class="acts"><button class="btn sp" type="submit" id="spGo">Conectar</button><button class="btn" type="button" id="spCancel">Cerrar</button><button class="btn" type="button" id="spOut" hidden>Desconectar</button></div>
+  </form>
+</div>
+
+<div class="ov" id="scan" hidden>
+  <div class="cam">
+    <div style="position:relative;overflow:hidden"><video id="video" playsinline muted></video><div class="frame"></div></div>
+    <div class="camBar">
+      <p id="scanMsg" style="margin:0">Apunta al código QR de la carta</p>
+      <div class="row" style="justify-content:center">
+        <label class="btn light file">Tomar foto<input type="file" id="photo" accept="image/*" capture="environment"></label>
+        <button class="btn" id="scanClose" type="button" style="color:#fff">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="cv" hidden></canvas>
+
+<script>
+{
+const RAW=`__DATA__`;
+const SONGS=RAW.trim().split('\n').map((l,i)=>{const p=l.split('|');return{id:i,t:p[0],a:p[1],y:+p[2],sp:p[3]}});
+const BYSP=new Map(SONGS.map(s=>[s.sp,s]));
+const DEC={1940:['#8a6a3f','#fff'],1950:['#7a5cc4','#fff'],1960:['#2f7fc9','#fff'],1970:['#f0b429','#1d1310'],1980:['#e0457b','#fff'],1990:['#159a83','#fff'],2000:['#ef6c2e','#fff'],2010:['#3d55d1','#fff'],2020:['#9cc93a','#1d1310']};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const song=id=>SONGS[id];
+const dec=y=>DEC[Math.min(2020,Math.max(1940,Math.floor(y/10)*10))];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const C={cur:null,shown:false};
+
+/* ---------- Spotify: login (PKCE) and remote playback ---------- */
+const REDIRECT=location.origin+location.pathname;
+const SCOPES='user-modify-playback-state user-read-playback-state';
+const CLIENT_ID='__CID__';
+const BUILTIN=/^[0-9a-f]{32}$/i.test(CLIENT_ID);
+const cid=()=>BUILTIN?CLIENT_ID:(store.get('qp-cid')||'');
+const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const loadTok=()=>{try{return JSON.parse(store.get('qp-tok'))}catch(e){return null}};
+const connected=()=>!!loadTok();
+const fail=(code,msg)=>Object.assign(new Error(msg||code),{code});
+async function login(id){
+  const ver=b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const ch=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  try{sessionStorage.setItem('qp-ver',ver)}catch(e){}
+  store.set('qp-cid',id);
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:REDIRECT,code_challenge_method:'S256',code_challenge:ch,scope:SCOPES});
+}
+async function tokenReq(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.access_token)throw fail('token',d.error_description||d.error||('HTTP '+r.status));
+  const old=loadTok()||{};
+  const t={a:d.access_token,r:d.refresh_token||old.r,e:Date.now()+((d.expires_in||3600)-60)*1000};
+  store.set('qp-tok',JSON.stringify(t));return t;
+}
+async function finishLogin(){
+  const p=new URLSearchParams(location.search),code=p.get('code'),err=p.get('error');
+  if(!code&&!err)return '';
+  history.replaceState(null,'',REDIRECT);
+  if(err)return 'Spotify no dio permiso ('+err+').';
+  let ver=null;try{ver=sessionStorage.getItem('qp-ver')}catch(e){}
+  if(!ver)return 'El inicio de sesión expiró. Toca Conectar Spotify otra vez.';
+  try{await tokenReq({grant_type:'authorization_code',code,redirect_uri:REDIRECT,client_id:cid(),code_verifier:ver});return ''}
+  catch(e){return 'No se pudo conectar: '+e.message}
+}
+async function access(){
+  let t=loadTok();if(!t)return null;
+  if(Date.now()>t.e){try{t=await tokenReq({grant_type:'refresh_token',refresh_token:t.r,client_id:cid()})}catch(e){store.del('qp-tok');return null}}
+  return t.a;
+}
+async function api(method,path,body){
+  const a=await access();if(!a)throw fail('login');
+  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+a,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){store.del('qp-tok');throw fail('login')}
+  const d=await r.json().catch(()=>null);
+  if(!r.ok)throw fail((d&&d.error&&d.error.reason)||String(r.status),(d&&d.error&&d.error.message)||('HTTP '+r.status));
+  return d;
+}
+async function device(){
+  const d=await api('GET','/me/player/devices');const l=(d&&d.devices)||[];
+  const dev=l.find(x=>x.is_active)||l.find(x=>x.type==='Smartphone')||l[0];
+  if(!dev)throw fail('nodev');return dev.id;
+}
+const MSG={
+  login:'Conecta tu Spotify para que suene la música.',
+  nodev:'Abre la app de Spotify en este celular, pon cualquier canción un segundo y vuelve a tocar Escuchar.',
+  NO_ACTIVE_DEVICE:'Abre la app de Spotify en este celular, pon cualquier canción un segundo y vuelve a tocar Escuchar.',
+  PREMIUM_REQUIRED:'Esta cuenta de Spotify no es Premium. Hace falta Premium para que Quisper elija la canción.'
+};
+const A={state:'idle',id:null,msg:''};
+function prep(s){A.id=s.id;A.state='idle';A.msg=''}
+async function toggle(){
+  const s=song(A.id);if(!s)return;
+  const was=A.state;A.state='loading';A.msg='';refreshDeck();
+  try{
+    const dev=await device();
+    if(was==='playing'){await api('PUT','/me/player/pause?device_id='+encodeURIComponent(dev));A.state='paused'}
+    else if(was==='paused'){await api('PUT','/me/player/play?device_id='+encodeURIComponent(dev));A.state='playing'}
+    else{await api('PUT','/me/player/play?device_id='+encodeURIComponent(dev),{uris:['spotify:track:'+s.sp]});A.state='playing'}
+  }catch(e){A.state=was==='playing'?'playing':(was==='paused'?'paused':'idle');A.msg=MSG[e.code]||('Spotify no respondió: '+e.message+'. Prueba otra vez.');if(e.code==='login')updSp()}
+  if(A.id===s.id)refreshDeck();
+}
+function stopAudio(){
+  if(A.state==='playing')device().then(d=>api('PUT','/me/player/pause?device_id='+encodeURIComponent(d))).catch(()=>{});
+  A.state='idle';A.id=null;A.msg='';
+}
+function playButtons(){
+  if(!connected())return `<button class="play" type="button" data-sp="1">Conectar Spotify</button>`;
+  const lbl={idle:'▶ Escuchar',loading:'Un momento…',playing:'❚❚ Pausa',paused:'▶ Seguir'}[A.state];
+  return `<button class="play" id="play" type="button" ${A.state==='loading'?'disabled':''}>${lbl}</button>${A.msg?`<p class="alt" style="flex-basis:100%">${esc(A.msg)}</p>`:''}`;
+}
+function updSp(){const b=$('#spBtn');b.textContent=connected()?'Spotify conectado':'Conectar Spotify'}
+function openSp(msg){
+  $('#redir').textContent=REDIRECT;$('#cid').value=cid();
+  $('#spSetup').hidden=BUILTIN;$('#spDone').hidden=!BUILTIN;
+  const e=$('#spErr');e.hidden=!msg;e.textContent=msg||'';
+  $('#spOut').hidden=!connected();$('#spGo').hidden=BUILTIN;$('#spPanel').hidden=false;
+}
+function connect(){if(BUILTIN&&!connected())login(CLIENT_ID);else openSp()}
+$('#spBtn').onclick=connect;
+$('#spCancel').onclick=()=>{$('#spPanel').hidden=true};
+$('#spOut').onclick=()=>{store.del('qp-tok');$('#spPanel').hidden=true;updSp();A.msg='';refreshDeck()};
+$('#copyRedir').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);$('#copyRedir').textContent='Copiado'}catch(e){$('#copyRedir').textContent='Cópialo a mano'}};
+$('#spForm').onsubmit=e=>{
+  e.preventDefault();const id=$('#cid').value.trim();
+  if(!/^[0-9a-f]{32}$/i.test(id)){const er=$('#spErr');er.hidden=false;er.textContent='El Client ID tiene 32 letras y números. Revisa que esté completo.';return}
+  if(location.protocol!=='https:'&&location.hostname!=='127.0.0.1'){const er=$('#spErr');er.hidden=false;er.textContent='Spotify solo funciona con Quisper publicado en internet (https), no abriendo el archivo.';return}
+  login(id);
+};
+
+/* ---------- drawing ---------- */
+function sleeve(id,cls=''){
+  const s=song(id),[bg,fg]=dec(s.y);
+  return `<div class="sl ${cls}" style="background:${bg};color:${fg}"><span class="y">${s.y}</span><span><span class="t">${esc(s.t)}</span><span class="a">${esc(s.a)}</span></span></div>`;
+}
+function vinyl(label,spin){
+  const rings=[128,116,104,92,80,68].map(r=>`<circle cx="150" cy="150" r="${r}" fill="none" stroke="#3a2a26" stroke-width="1.4"/>`).join('');
+  const arm=spin?'M262 42 L248 150 L222 188':'M262 42 L262 130 L246 170';
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Tocadiscos">
+  <rect x="6" y="6" width="288" height="288" rx="22" fill="#0b5552"/>
+  <circle cx="150" cy="156" r="140" fill="#0a3f3c"/>
+  <g class="${spin?'spin':''}"><circle cx="150" cy="150" r="138" fill="#151010"/>${rings}
+   <path d="M60 80 A110 110 0 0 1 150 40" stroke="#fff" stroke-opacity=".18" stroke-width="8" fill="none" stroke-linecap="round"/>
+   <circle cx="150" cy="150" r="48" fill="#d8371f"/><circle cx="150" cy="150" r="42" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 6"/></g>
+  <text x="150" y="${label.length>2?162:168}" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="${label.length>2?30:52}" fill="#fff">${esc(label)}</text>
+  <circle cx="262" cy="42" r="18" fill="#d9d2cf"/><circle cx="262" cy="42" r="8" fill="#7d7470"/>
+  <path d="${arm}" stroke="#d9d2cf" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+function bindDeck(){
+  const b=$('#play');if(b)b.onclick=toggle;
+  document.querySelectorAll('[data-sp]').forEach(x=>x.onclick=connect);
+}
+function refreshDeck(){deckCards()}
+
+/* ---------- mode: physical cards ---------- */
+function deckCards(){
+  const s=C.cur!==null?song(C.cur):null;let info;
+  if(!s)info=`<h2>Escanea una carta</h2><p>La canción sonará en tu Spotify, sin que Quisper muestre el título.</p><div class="row"><button class="play" id="scanBtn" type="button">Escanear carta</button></div>`;
+  else if(!C.shown)info=`<h2>¿De qué año es?</h2><div class="row">${playButtons()}</div><div class="row"><button class="play ghost" id="revealC" type="button">Revelar</button><button class="play ghost" id="scanBtn" type="button">Otra carta</button></div>`;
+  else info=`<div class="big">${s.y}</div><h2>${esc(s.t)}</h2><p>${esc(s.a)}</p><div class="row"><button class="play" id="scanBtn" type="button">Escanear otra</button></div>`;
+  $('#deck').innerHTML=`<div>${vinyl(s&&C.shown?String(s.y):'?',A.state==='playing')}</div><div class="info">${info}</div>`;
+  bindDeck();
+  $('#scanBtn').onclick=openScan;
+  const r=$('#revealC');if(r)r.onclick=()=>{C.shown=true;renderCards()};
+}
+function renderCards(){
+  deckCards();
+  $('#board').innerHTML=`<h2>Cómo se juega</h2><p class="sub">Nadie ve la canción hasta que la revelan.</p>
+   <ol class="steps"><li>Abre la app de Spotify en este celular. La primera vez, toca <strong>Conectar Spotify</strong> y acepta.</li><li>Toca <strong>Escanear carta</strong> y apunta al QR.</li><li>Toca <strong>Escuchar</strong>: suena en Spotify. Quisper no muestra el título.</li><li>Coloca la carta en tu fila, sin voltearla, donde creas que va.</li><li>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</li></ol>`;
+
+}
+function pickCard(s){C.cur=s.id;C.shown=false;prep(s);renderCards()}
+
+/* ---------- QR scanner ---------- */
+let stream=null,detector=null,scanning=false;
+const cv=$('#cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
+function trackFrom(text){const m=String(text).match(/track[\/:]([A-Za-z0-9]{22})/);return m?BYSP.get(m[1]):null}
+async function decode(src,w,h){
+  if(detector){try{const r=await detector.detect(src);if(r&&r[0])return r[0].rawValue}catch(e){}}
+  if(window.jsQR){if(src!==cv){cv.width=w;cv.height=h;ctx.drawImage(src,0,0,w,h)}const d=ctx.getImageData(0,0,w,h);const r=window.jsQR(d.data,w,h);if(r)return r.data}
+  return null;
+}
+function handle(text){
+  if(!text)return false;
+  const s=trackFrom(text);
+  if(!s){$('#scanMsg').textContent='Ese QR no es de una carta de Quisper. Prueba con otra.';return false}
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  closeScan();pickCard(s);return true;
+}
+async function openScan(){
+  stopAudio();$('#scan').hidden=false;$('#scanMsg').textContent='Apunta al código QR de la carta';
+  if(!detector&&'BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(e){detector=null}}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const v=$('#video');v.srcObject=stream;await v.play();scanning=true;loop();
+  }catch(e){$('#scanMsg').textContent='No se pudo abrir la cámara. Toca «Tomar foto» y fotografía el QR.'}
+}
+function loop(){
+  if(!scanning)return;
+  const v=$('#video');
+  setTimeout(async()=>{
+    if(!scanning)return;
+    if(v.readyState>=2&&v.videoWidth){
+      const w=Math.min(720,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
+      if(handle(await decode(v,w,h)))return;
+    }
+    loop();
+  },180);
+}
+function closeScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#scan').hidden=true}
+$('#scanClose').onclick=()=>{closeScan();refreshDeck()};
+$('#photo').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    let b;
+    try{b=await createImageBitmap(f)}catch(x){
+      const u=URL.createObjectURL(f);
+      b=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
+      setTimeout(()=>URL.revokeObjectURL(u),5000);
+    }
+    const k=Math.min(1,1200/Math.max(b.width,b.height));
+    const w=Math.round(b.width*k),h=Math.round(b.height*k);
+    cv.width=w;cv.height=h;ctx.drawImage(b,0,0,w,h);
+    if(!handle(await decode(cv,w,h)))$('#scanMsg').textContent='No encontré un QR de Quisper en la foto. Acércate más y prueba otra vez.';
+  }catch(err){$('#scanMsg').textContent='No pude leer esa foto. Prueba otra vez.'}
+};
+
+/* ---------- start ---------- */
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#spPanel').hidden=true;if(!$('#scan').hidden){closeScan();refreshDeck()}}});
+updSp();renderCards();
+finishLogin().then(msg=>{updSp();refreshDeck();if(msg)openSp(msg)});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+</body>
+</html>
