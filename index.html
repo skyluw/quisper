@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#d8371f">
+<meta name="theme-color" content="#b3122e">
 <title>Quisper</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Outfit:wght@400;600;800&display=swap">
 <style>
 /* Quisper: a party game played around one phone. Record-shop warmth:
-   tomato band, teal turntable, decade-coloured cards. Archivo Black + Archivo. */
+   andean textile: cochineal band with a woven border, indigo turntable, magenta and orange accents. Shrikhand + Outfit. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#fff8f4,#140b09);--ink:light-dark(#1d1310,#f7efea);--soft:light-dark(#6b5a54,#c4b3ab);
-  --red:#d8371f;--redk:light-dark(#b62b16,#ff6a4f);--teal:#0f6f6b;--tealk:#0a4f4c;--sun:#ffcf3f;
-  --panel:light-dark(#fff,#1f120f);--line:light-dark(#efdfd8,#352220);
+  --bg:light-dark(#f6ebdd,#16122a);--ink:light-dark(#2b1a14,#f6ebdd);--soft:light-dark(#6e5648,#c9b8a6);
+  --red:#b3122e;--redk:light-dark(#b3122e,#ff6f8e);--teal:#2b2d6e;--tealk:#1b1c48;--sun:#f28c28;
+  --mag:#d6246e;--magk:#8f1047;--green:#1f7a4d;
+  --panel:light-dark(#fffaf3,#211b3a);--line:light-dark(#e8d6c2,#352d55);
   --shadow:0 1px 2px rgb(40 15 8/.06),0 6px 20px -6px rgb(40 15 8/.16);
   --ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 h1,h2{text-wrap:balance}
@@ -30,10 +31,11 @@ a{color:var(--redk)}
 
 /* header */
 header{background:var(--red);color:#fff;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;right:-90px;top:-120px;width:300px;aspect-ratio:1;border-radius:50%;
-  background:repeating-radial-gradient(circle,rgb(0 0 0/.10) 0 2px,transparent 2px 9px);pointer-events:none}
+header{padding-bottom:calc(clamp(20px,3vw,36px) + 14px)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;pointer-events:none;
+  background:linear-gradient(135deg,var(--sun) 25%,transparent 25%) 0 0/14px 14px,linear-gradient(225deg,var(--sun) 25%,transparent 25%) 0 0/14px 14px,var(--mag)}
 .top{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 24px;max-width:1240px;margin:auto}
-h1{font:400 clamp(42px,6vw,60px)/.95 'Archivo Black',sans-serif;letter-spacing:-.03em;margin:0}
+h1{font:400 clamp(44px,6vw,62px)/1 Shrikhand,cursive;margin:0;text-shadow:0 3px 0 rgb(0 0 0/.18)}
 .top p{margin:8px 0 0;max-width:32em;opacity:.92}
 
 /* buttons */
@@ -41,31 +43,31 @@ h1{font:400 clamp(42px,6vw,60px)/.95 'Archivo Black',sans-serif;letter-spacing:-
   transition-property:transform,background-color,box-shadow,opacity,color;transition-duration:160ms;transition-timing-function:var(--ease)}
 .btn{min-height:44px;padding:0 20px;border:2px solid currentColor;background:transparent}
 .btn.light{background:#fff;color:#b62b16;border-color:#fff}
-.btn.sp{background:#1ed760;color:#06210f;border-color:#1ed760;box-shadow:0 3px 0 rgb(0 0 0/.22)}
-.btn.sp .dot{width:9px;height:9px;border-radius:50%;background:#06210f;opacity:.35}
-.btn.sp.on{background:#fff;border-color:#fff;color:#0b5c2a}
+.btn.sp{background:#fff;color:var(--green);border-color:#fff;box-shadow:0 3px 0 rgb(0 0 0/.22)}
+.btn.sp .dot{width:9px;height:9px;border-radius:50%;background:var(--green);opacity:.35}
+.btn.sp.on{color:var(--green)}
 .btn.sp.on .dot{background:#1ed760;opacity:1;box-shadow:0 0 0 3px rgb(30 215 96/.25)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.play{min-height:54px;padding:0 26px;border:0;background:var(--sun);color:#1d1310;font-size:18px;box-shadow:0 4px 0 #c99a12}
+.play{min-height:54px;padding:0 26px;border:0;background:var(--mag);color:#fff;font-size:18px;box-shadow:0 4px 0 var(--magk)}
 .play.ghost{background:rgb(255 255 255/.08);color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.85)}
 .play:disabled{opacity:.65;cursor:progress}
 @media(hover:hover){.btn:hover,.play:hover{transform:translateY(-1px)}.play.ghost:hover{background:rgb(255 255 255/.16)}}
 .btn:active,.play:active{transform:translateY(2px) scale(.97)}
-.play:not(.ghost):active{box-shadow:0 1px 0 #c99a12}
+.play:not(.ghost):active{box-shadow:0 1px 0 var(--magk)}
 .btn.sp:active{box-shadow:0 1px 0 rgb(0 0 0/.22)}
 .deck .ico{width:20px;height:20px;flex:none;margin:0}
 
 /* layout */
 main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
-.deck{position:sticky;top:16px;background:linear-gradient(170deg,#13807b,var(--teal) 55%);color:#fff;border-radius:28px;padding:20px;
-  box-shadow:0 10px 0 var(--tealk),0 24px 40px -18px rgb(10 79 76/.7)}
+.deck{position:sticky;top:16px;background:linear-gradient(170deg,#3a3d8a,var(--teal) 55%);color:#fff;border-radius:28px;padding:20px;
+  box-shadow:0 10px 0 var(--tealk),0 24px 40px -18px rgb(27 28 72/.7)}
 .deck svg{display:block;width:100%;max-width:300px;height:auto;margin:auto}
 .spin{transform-origin:150px 150px;animation:sp 1.8s linear infinite}
 .arm{transition:d 400ms var(--ease)}
 .glow{opacity:0;transition:opacity 400ms ease}.playing .glow{opacity:1}
 @keyframes sp{to{transform:rotate(360deg)}}
 .info{text-align:center;padding-top:10px;display:grid;gap:10px;justify-items:center}
-.info h2{font:400 26px/1.1 'Archivo Black',sans-serif;margin:0}
+.info h2{font:400 26px/1.1 Shrikhand,cursive;margin:0}
 .info p{margin:0;opacity:.92;max-width:26em}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .alt{font-size:14px;margin:0;padding:8px 12px;border-radius:12px;background:rgb(0 0 0/.18)}
@@ -79,18 +81,18 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 .reveal{width:100%;border-radius:20px;padding:18px 18px 16px;text-align:center;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1),0 6px 0 rgb(0 0 0/.22);
   position:relative;overflow:hidden;animation:flip 520ms var(--ease) both;transform-origin:50% 60%}
 .reveal::before{content:"";position:absolute;right:-40px;top:-40px;width:120px;aspect-ratio:1;border-radius:50%;background:rgb(0 0 0/.12)}
-.reveal .yr{position:relative;font:400 64px/1 'Archivo Black',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.reveal h2{position:relative;font:400 22px/1.15 'Archivo Black',sans-serif;margin:8px 0 2px}
+.reveal .yr{position:relative;font:400 60px/1.05 Shrikhand,cursive;font-variant-numeric:tabular-nums}
+.reveal h2{position:relative;font:400 22px/1.15 Shrikhand,cursive;margin:8px 0 2px}
 .reveal p{position:relative;margin:0;font-weight:600;opacity:.85}
 @keyframes flip{from{opacity:0;transform:perspective(700px) rotateY(-80deg) scale(.96)}to{opacity:1;transform:none}}
 
 /* how to play */
-.board h2{font:400 clamp(28px,3.4vw,40px)/1.05 'Archivo Black',sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.board h2{font:400 clamp(28px,3.4vw,40px)/1.05 Shrikhand,cursive;margin:0 0 4px}
 .board .sub{color:var(--soft);margin:0 0 18px}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:st}
 .steps li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;border-radius:18px;
   background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
-.steps li::before{content:counter(st);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font:400 18px 'Archivo Black',sans-serif}
+.steps li::before{content:counter(st);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;font:400 18px Shrikhand,cursive}
 .steps li:nth-child(5)::before{background:var(--teal)}
 .note{max-width:1240px;margin:28px auto 0;color:var(--soft);font-size:13px;padding-top:18px;border-top:1px solid var(--line)}
 
@@ -98,7 +100,7 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 .ov{position:fixed;inset:0;background:rgb(20 8 6/.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:5;animation:fade 180ms ease both}
 .ov[hidden]{display:none}
 .card{background:var(--bg);color:var(--ink);border-radius:26px;padding:24px;width:min(500px,100%);max-height:100%;overflow:auto;box-shadow:0 30px 60px -20px rgb(0 0 0/.5);animation:rise 260ms var(--ease) both}
-.card h2{font:400 30px/1.1 'Archivo Black',sans-serif;margin:0 0 14px}
+.card h2{font:400 30px/1.1 Shrikhand,cursive;margin:0 0 14px}
 .card label{display:block;font-weight:600;margin:12px 0 4px}
 .card input{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--panel)}
 .card ol{padding-left:1.2em;margin:0 0 8px}.card li{margin:6px 0}
@@ -119,7 +121,7 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
    linear-gradient(var(--c) 0 0) 100% 0/44px 5px,linear-gradient(var(--c) 0 0) 100% 0/5px 44px,
    linear-gradient(var(--c) 0 0) 0 100%/44px 5px,linear-gradient(var(--c) 0 0) 0 100%/5px 44px,
    linear-gradient(var(--c) 0 0) 100% 100%/44px 5px,linear-gradient(var(--c) 0 0) 100% 100%/5px 44px;background-repeat:no-repeat;overflow:hidden}
-.frame::after{content:"";position:absolute;left:8%;right:8%;height:2px;top:10%;background:var(--sun);box-shadow:0 0 14px 2px rgb(255 207 63/.7);border-radius:2px;animation:scanl 2.2s ease-in-out infinite alternate}
+.frame::after{content:"";position:absolute;left:8%;right:8%;height:2px;top:10%;background:var(--sun);box-shadow:0 0 14px 2px rgb(242 140 40/.7);border-radius:2px;animation:scanl 2.2s ease-in-out infinite alternate}
 @keyframes scanl{to{top:90%}}
 .camBar{padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom,0px));background:#0b0605;display:grid;gap:12px;text-align:center}
 .camBar p{font-weight:600;margin:0}
@@ -526,12 +528,12 @@ function vinyl(label,spin){
   const rings=[128,116,104,92,80,68].map(r=>`<circle cx="150" cy="150" r="${r}" fill="none" stroke="#3a2a26" stroke-width="1.4"/>`).join('');
   const arm=spin?'M262 42 L248 150 L222 188':'M262 42 L262 130 L246 170';
   return `<svg viewBox="0 0 300 300" role="img" aria-label="Tocadiscos">
-  <rect x="6" y="6" width="288" height="288" rx="22" fill="#0b5552"/><circle class="glow" cx="150" cy="150" r="146" fill="none" stroke="#ffcf3f" stroke-opacity=".55" stroke-width="4"/>
-  <circle cx="150" cy="156" r="140" fill="#0a3f3c"/>
+  <rect x="6" y="6" width="288" height="288" rx="22" fill="#232560"/><circle class="glow" cx="150" cy="150" r="146" fill="none" stroke="#f28c28" stroke-opacity=".55" stroke-width="4"/>
+  <circle cx="150" cy="156" r="140" fill="#1b1c48"/>
   <g class="${spin?'spin':''}"><circle cx="150" cy="150" r="138" fill="#151010"/>${rings}
    <path d="M60 80 A110 110 0 0 1 150 40" stroke="#fff" stroke-opacity=".18" stroke-width="8" fill="none" stroke-linecap="round"/>
-   <circle cx="150" cy="150" r="48" fill="#d8371f"/><circle cx="150" cy="150" r="42" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 6"/></g>
-  <text x="150" y="${label.length>2?162:168}" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="${label.length>2?30:52}" fill="#fff">${esc(label)}</text>
+   <circle cx="150" cy="150" r="48" fill="#d6246e"/><circle cx="150" cy="150" r="42" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 6"/></g>
+  <text x="150" y="${label.length>2?162:168}" text-anchor="middle" font-family="Shrikhand,cursive" font-size="${label.length>2?30:52}" fill="#fff">${esc(label)}</text>
   <circle cx="262" cy="42" r="18" fill="#d9d2cf"/><circle cx="262" cy="42" r="8" fill="#7d7470"/>
   <path class="arm" d="${arm}" stroke="#d9d2cf" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`;
