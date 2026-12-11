@@ -338,7 +338,7 @@ function deckCards(){
 function renderCards(){
   deckCards();
   $('#board').innerHTML=`<h2>Cómo se juega</h2><p class="sub">Nadie ve la canción hasta que la revelan.</p>
-   <ol class="steps"><li><span>Abre la app de Spotify en este celular. La primera vez, toca <strong>Conectar Spotify</strong> y acepta.</span></li><li><span>Toca <strong>Escanear carta</strong> y apunta al QR.</span></li><li><span>Toca <strong>Escuchar</strong>: suena en Spotify. Quisper no muestra el título.</span></li><li><span>Coloca la carta en tu fila, sin voltearla, donde creas que va.</span></li><li><span>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</span></li></ol>`;
+   <ol class="steps"><li><span>Abre la app de Spotify en este celular. La primera vez, toca <strong>Conectar Spotify</strong> y acepta.</span></li><li><span>Toca <strong>Escanear carta</strong> y apunta al QR.</span></li><li><span>Toca <strong>Escuchar</strong>: suena en Spotify.</span></li><li><span>Coloca la carta en tu fila, sin voltearla, donde creas que va.</span></li><li><span>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</span></li></ol>`;
 
 }
 function pickCard(s){C.cur=s.id;C.shown=false;prep(s);renderCards()}
