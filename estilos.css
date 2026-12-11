@@ -110,7 +110,8 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 .frame::after{content:"";position:absolute;left:8%;right:8%;height:2px;top:10%;background:var(--sun);box-shadow:0 0 14px 2px rgb(242 140 40/.7);border-radius:2px;animation:scanl 2.2s ease-in-out infinite alternate}
 @keyframes scanl{to{top:90%}}
 .camBar{padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom,0px));background:#0b0605;display:grid;gap:12px;text-align:center}
-.camBar p{font-weight:600;margin:0}
+.scanMsg{position:absolute;left:50%;top:calc(50% + min(21vw,95px) + 18px);transform:translateX(-50%);width:min(86vw,340px);margin:0;
+  text-align:center;font-weight:600;color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.8);text-wrap:balance}
 
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.deck{position:static}.deck svg{max-width:230px}}
 @media(max-width:420px){.top p{font-size:15px}.info h2{font-size:23px}.play{font-size:17px;padding:0 22px}.reveal .yr{font-size:56px}}
