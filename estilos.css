@@ -111,7 +111,6 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 @keyframes scanl{to{top:90%}}
 .camBar{padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom,0px));background:#0b0605;display:grid;gap:12px;text-align:center}
 .camBar p{font-weight:600;margin:0}
-.camBar .tip{font-weight:400;font-size:13px;opacity:.75}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 
