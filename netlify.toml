@@ -1,0 +1,4 @@
+# Netlify publica la carpeta tal cual: index.html ya viene generado.
+[build]
+  publish = "."
+  command = ""
