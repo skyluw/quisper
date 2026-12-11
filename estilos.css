@@ -111,8 +111,6 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 @keyframes scanl{to{top:90%}}
 .camBar{padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom,0px));background:#0b0605;display:grid;gap:12px;text-align:center}
 .camBar p{font-weight:600;margin:0}
-.file{position:relative;overflow:hidden}
-.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.deck{position:static}.deck svg{max-width:230px}}
 @media(max-width:420px){.top p{font-size:15px}.info h2{font-size:23px}.play{font-size:17px;padding:0 22px}.reveal .yr{font-size:56px}}

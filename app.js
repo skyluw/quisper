@@ -175,7 +175,7 @@ async function openScan(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
     const v=$('#video');v.srcObject=stream;await v.play();await setupTrack();scanning=true;loop();
-  }catch(e){$('#scanMsg').textContent='No se pudo abrir la cámara. Toca «Tomar foto» y fotografía el QR.'}
+  }catch(e){$('#scanMsg').textContent='No se pudo abrir la cámara. Revisa que Quisper tenga permiso para usarla y vuelve a intentarlo.'}
 }
 function loop(){
   if(!scanning)return;
@@ -190,23 +190,6 @@ function loop(){
 }
 function closeScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;$('#scan').hidden=true}
 $('#scanClose').onclick=()=>{closeScan();refreshDeck()};
-$('#photo').onchange=async e=>{
-  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  try{
-    let b;
-    try{b=await createImageBitmap(f)}catch(x){
-      const u=URL.createObjectURL(f);
-      b=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
-      setTimeout(()=>URL.revokeObjectURL(u),5000);
-    }
-    const k=Math.min(1,1800/Math.max(b.width,b.height));
-    const w=Math.round(b.width*k),h=Math.round(b.height*k);
-    cv.width=w;cv.height=h;ctx.drawImage(b,0,0,w,h);
-    let txt=await decode(cv,w,h);
-    for(const part of [.5,.75]){if(txt)break;const out=crop(b,b.width,b.height,part,1400);txt=await decode(cv,out,out)}
-    if(!handle(txt))$('#scanMsg').textContent='No encontré un QR de Quisper en la foto. Acércate más y prueba otra vez.';
-  }catch(err){$('#scanMsg').textContent='No pude leer esa foto. Prueba otra vez.'}
-};
 
 /* ---------- start ---------- */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scan').hidden){closeScan();refreshDeck()}});
