@@ -125,6 +125,7 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 @keyframes scanl{to{top:90%}}
 .camBar{padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom,0px));background:#0b0605;display:grid;gap:12px;text-align:center}
 .camBar p{font-weight:600;margin:0}
+.camBar .tip{font-weight:400;font-size:13px;opacity:.75}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 
@@ -174,7 +175,9 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
     <div style="position:relative;overflow:hidden"><video id="video" playsinline muted></video><div class="frame"></div></div>
     <div class="camBar">
       <p id="scanMsg" style="margin:0">Apunta al código QR de la carta</p>
+      <p class="tip">¿Se ve borroso? Aleja un poco el celular: el QR no necesita llenar el recuadro.</p>
       <div class="row" style="justify-content:center">
+        <button class="btn" id="zoomBtn" type="button" style="color:#fff" hidden>Zoom 2×</button>
         <label class="btn light file">Tomar foto<input type="file" id="photo" accept="image/*" capture="environment"></label>
         <button class="btn" id="scanClose" type="button" style="color:#fff">Cancelar</button>
       </div>
@@ -255,7 +258,8 @@ const MSG={
   login:'Conecta tu Spotify para que suene la música.',
   nodev:'Abre la app de Spotify en este celular, pon cualquier canción un segundo y vuelve a tocar Escuchar.',
   NO_ACTIVE_DEVICE:'Abre la app de Spotify en este celular, pon cualquier canción un segundo y vuelve a tocar Escuchar.',
-  PREMIUM_REQUIRED:'Esta cuenta de Spotify no es Premium. Hace falta Premium para que Quisper elija la canción.'
+  PREMIUM_REQUIRED:'Esta cuenta de Spotify no es Premium. Hace falta Premium para que Quisper elija la canción.',
+  '403':'Spotify todavía no deja usar esta cuenta con Quisper. Pide que agreguen tu correo de Spotify a Quisper (y revisa que la cuenta sea Premium), o conecta este celular con una cuenta ya agregada.'
 };
 const A={state:'idle',id:null,msg:''};
 function prep(s){A.id=s.id;A.state='idle';A.msg=''}
@@ -345,7 +349,7 @@ function renderCards(){
 function pickCard(s){C.cur=s.id;C.shown=false;prep(s);renderCards()}
 
 /* ---------- QR scanner ---------- */
-let stream=null,detector=null,scanning=false;
+let stream=null,detector=null,scanning=false,tick=0,track=null,zooms=[],zi=0;
 const cv=$('#cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
 function trackFrom(text){const m=String(text).match(/track[\/:]([A-Za-z0-9]{22})/);return m?BYSP.get(m[1]):null}
 async function decode(src,w,h){
@@ -353,6 +357,26 @@ async function decode(src,w,h){
   if(window.jsQR){if(src!==cv){cv.width=w;cv.height=h;ctx.drawImage(src,0,0,w,h)}const d=ctx.getImageData(0,0,w,h);const r=window.jsQR(d.data,w,h);if(r)return r.data}
   return null;
 }
+/* Read the centre square (where the on-screen frame is) at full camera resolution,
+   so a small printed QR keeps enough pixels; every third try reads the whole picture. */
+function crop(src,sw,sh,part,max){
+  const side=Math.round(Math.min(sw,sh)*part),sx=(sw-side)>>1,sy=(sh-side)>>1,out=Math.min(side,max);
+  cv.width=out;cv.height=out;ctx.drawImage(src,sx,sy,side,side,0,0,out,out);return out;
+}
+async function decodeFrame(v){
+  const vw=v.videoWidth,vh=v.videoHeight;tick++;
+  if(tick%3===0){const w=Math.min(1280,vw);return decode(v,w,Math.round(vh*w/vw))}
+  const out=crop(v,vw,vh,tick%3===1?.6:.85,1100);return decode(cv,out,out);
+}
+async function setupTrack(){
+  track=stream.getVideoTracks()[0];zooms=[];zi=0;
+  const c=track&&track.getCapabilities?track.getCapabilities():{};const adv=[];
+  if(c.focusMode&&c.focusMode.includes('continuous'))adv.push({focusMode:'continuous'});
+  if(c.zoom&&c.zoom.max>1){zooms=[1,2,3].filter(z=>z>=c.zoom.min&&z<=c.zoom.max);if(zooms.length>1){zi=Math.min(1,zooms.length-1);adv.push({zoom:zooms[zi]})}}
+  if(adv.length){try{await track.applyConstraints({advanced:adv})}catch(e){}}
+  const b=$('#zoomBtn');b.hidden=zooms.length<2;b.textContent='Zoom '+(zooms[zi]||1)+'×';
+}
+$('#zoomBtn').onclick=async()=>{if(!track||zooms.length<2)return;zi=(zi+1)%zooms.length;try{await track.applyConstraints({advanced:[{zoom:zooms[zi]}]})}catch(e){}$('#zoomBtn').textContent='Zoom '+zooms[zi]+'×'};
 function handle(text){
   if(!text)return false;
   const s=trackFrom(text);
@@ -364,8 +388,8 @@ async function openScan(){
   stopAudio();$('#scan').hidden=false;$('#scanMsg').textContent='Apunta al código QR de la carta';
   if(!detector&&'BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(e){detector=null}}
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    const v=$('#video');v.srcObject=stream;await v.play();scanning=true;loop();
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$('#video');v.srcObject=stream;await v.play();await setupTrack();scanning=true;loop();
   }catch(e){$('#scanMsg').textContent='No se pudo abrir la cámara. Toca «Tomar foto» y fotografía el QR.'}
 }
 function loop(){
@@ -374,13 +398,12 @@ function loop(){
   setTimeout(async()=>{
     if(!scanning)return;
     if(v.readyState>=2&&v.videoWidth){
-      const w=Math.min(720,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
-      if(handle(await decode(v,w,h)))return;
+      if(handle(await decodeFrame(v)))return;
     }
     loop();
-  },180);
+  },120);
 }
-function closeScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#scan').hidden=true}
+function closeScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;$('#scan').hidden=true}
 $('#scanClose').onclick=()=>{closeScan();refreshDeck()};
 $('#photo').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -391,10 +414,12 @@ $('#photo').onchange=async e=>{
       b=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
       setTimeout(()=>URL.revokeObjectURL(u),5000);
     }
-    const k=Math.min(1,1200/Math.max(b.width,b.height));
+    const k=Math.min(1,1800/Math.max(b.width,b.height));
     const w=Math.round(b.width*k),h=Math.round(b.height*k);
     cv.width=w;cv.height=h;ctx.drawImage(b,0,0,w,h);
-    if(!handle(await decode(cv,w,h)))$('#scanMsg').textContent='No encontré un QR de Quisper en la foto. Acércate más y prueba otra vez.';
+    let txt=await decode(cv,w,h);
+    for(const part of [.5,.75]){if(txt)break;const out=crop(b,b.width,b.height,part,1400);txt=await decode(cv,out,out)}
+    if(!handle(txt))$('#scanMsg').textContent='No encontré un QR de Quisper en la foto. Acércate más y prueba otra vez.';
   }catch(err){$('#scanMsg').textContent='No pude leer esa foto. Prueba otra vez.'}
 };
 
