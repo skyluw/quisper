@@ -93,7 +93,8 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 .steps li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;border-radius:18px;
   background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
 .steps li::before{content:counter(st);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;font:400 18px Shrikhand,cursive}
-.steps li:nth-child(5)::before{background:var(--teal)}
+.steps li:last-child::before{background:var(--teal)}
+.hint{margin:14px 2px 0;color:var(--soft);font-size:14px}
 .note{max-width:1240px;margin:28px auto 0;color:var(--soft);font-size:13px;padding-top:18px;border-top:1px solid var(--line)}
 
 /* overlays */
@@ -383,7 +384,7 @@ function deckCards(){
 function renderCards(){
   deckCards();
   $('#board').innerHTML=`<h2>Cómo se juega</h2><p class="sub">Nadie ve la canción hasta que la revelan.</p>
-   <ol class="steps"><li><span>¿Tienes Spotify Premium? Abre su app en este celular y, la primera vez, toca <strong>Conectar Spotify</strong>. Sin Spotify, suena un adelanto de 30 segundos.</span></li><li><span>Toca <strong>Escanear carta</strong> y apunta al QR.</span></li><li><span>Toca <strong>Escuchar</strong>: suena la canción.</span></li><li><span>Coloca la carta en tu fila, sin voltearla, donde creas que va.</span></li><li><span>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</span></li></ol>`;
+   <ol class="steps"><li><span>Toca <strong>Escanear carta</strong> y apunta al QR.</span></li><li><span>Toca <strong>Escuchar</strong>: suena la canción.</span></li><li><span>Coloca la carta en tu fila, sin voltearla, donde creas que va.</span></li><li><span>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</span></li></ol><p class="hint">Suena un adelanto de 30 segundos. Si tu cuenta de Spotify Premium está habilitada en Quisper, toca <strong>Conectar Spotify</strong> arriba y escucharás la canción completa.</p>`;
 
 }
 function pickCard(s){C.cur=s.id;C.shown=false;prep(s);renderCards()}
