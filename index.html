@@ -43,10 +43,6 @@ h1{font:400 clamp(44px,6vw,62px)/1 Shrikhand,cursive;margin:0;text-shadow:0 3px 
   transition-property:transform,background-color,box-shadow,opacity,color;transition-duration:160ms;transition-timing-function:var(--ease)}
 .btn{min-height:44px;padding:0 20px;border:2px solid currentColor;background:transparent}
 .btn.light{background:#fff;color:#b62b16;border-color:#fff}
-.btn.sp{background:#fff;color:var(--green);border-color:#fff;box-shadow:0 3px 0 rgb(0 0 0/.22)}
-.btn.sp .dot{width:9px;height:9px;border-radius:50%;background:var(--green);opacity:.35}
-.btn.sp.on{color:var(--green)}
-.btn.sp.on .dot{background:#1ed760;opacity:1;box-shadow:0 0 0 3px rgb(30 215 96/.25)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .play{min-height:54px;padding:0 26px;border:0;background:var(--mag);color:#fff;font-size:18px;box-shadow:0 4px 0 var(--magk)}
 .play.ghost{background:rgb(255 255 255/.08);color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.85)}
@@ -54,7 +50,6 @@ h1{font:400 clamp(44px,6vw,62px)/1 Shrikhand,cursive;margin:0;text-shadow:0 3px 
 @media(hover:hover){.btn:hover,.play:hover{transform:translateY(-1px)}.play.ghost:hover{background:rgb(255 255 255/.16)}}
 .btn:active,.play:active{transform:translateY(2px) scale(.97)}
 .play:not(.ghost):active{box-shadow:0 1px 0 var(--magk)}
-.btn.sp:active{box-shadow:0 1px 0 rgb(0 0 0/.22)}
 .deck .ico{width:20px;height:20px;flex:none;margin:0}
 
 /* layout */
@@ -94,7 +89,7 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
   background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
 .steps li::before{content:counter(st);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;font:400 18px Shrikhand,cursive}
 .steps li:last-child::before{background:var(--teal)}
-.hint{margin:14px 2px 0;color:var(--soft);font-size:14px}
+
 .note{max-width:1240px;margin:28px auto 0;color:var(--soft);font-size:13px;padding-top:18px;border-top:1px solid var(--line)}
 
 /* overlays */
@@ -139,9 +134,6 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
 <header class="band">
   <div class="top">
     <div><h1>Quisper</h1><p>Canciones peruanas de 1913 a hoy. Escanea la carta, escucha sin ver el título y adivina el año.</p></div>
-    <div class="tools">
-      <button class="btn sp" id="spBtn" type="button"><span class="dot" aria-hidden="true"></span><span id="spLbl">Conectar Spotify</span></button>
-    </div>
   </div>
 </header>
 <div class="band">
@@ -149,26 +141,6 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,38
     <section class="deck" id="deck" aria-live="polite"></section>
     <section class="board" id="board"></section>
   </main>
-</div>
-
-<div class="ov" id="spPanel" hidden>
-  <form class="card" id="spForm">
-    <h2>Conectar Spotify</h2>
-    <p id="spDone" style="margin-top:0" hidden>Este celular ya está conectado a Spotify. Puedes desconectarlo si quieres usar otra cuenta.</p>
-    <div id="spSetup">
-    <p style="margin-top:0">Se hace una sola vez en este celular. Necesitas Spotify Premium.</p>
-    <ol>
-      <li>En <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> crea una app llamada Quisper.</li>
-      <li>En «Redirect URIs» pega esta dirección:
-        <div class="uri"><code id="redir"></code><button class="btn" type="button" id="copyRedir">Copiar</button></div></li>
-      <li>Marca «Web API», guarda y copia el «Client ID».</li>
-    </ol>
-    <label for="cid">Client ID</label>
-    <input id="cid" autocomplete="off" spellcheck="false" placeholder="32 letras y números">
-    </div>
-    <p class="err" id="spErr" hidden></p>
-    <div class="acts"><button class="btn sp" type="submit" id="spGo">Conectar</button><button class="btn" type="button" id="spCancel">Cerrar</button><button class="btn" type="button" id="spOut" hidden>Desconectar</button></div>
-  </form>
 </div>
 
 <div class="ov" id="scan" hidden>
@@ -412,7 +384,7 @@ Warmisitay|Milena Warthon|2022|3zWpBxIrGfEpxPBdJfSFp5|3261168961
 Hay Niveles|Leslie Shaw & Marisol y la Magia del|2024|79UNnB0zg3WfkujEbEhMkG|
 No Te Preocupes por Mi|Dilbert Aguilar y Corazón Serrano|2025|1E3DXXzD4jFpd03DS25av8|3503903391
 De Jueves a Jueves|Los Mirlos y Juanes|2026|69eH4RW7DqhhOo1zhlGwRG|4008594721`;
-const SONGS=RAW.trim().split('\n').map((l,i)=>{const p=l.split('|');return{id:i,t:p[0],a:p[1],y:+p[2],sp:p[3],dz:/^\d+$/.test(p[4]||'')?p[4]:''}});
+const SONGS=RAW.trim().split('\n').map((l,i)=>{const p=l.split('|');return{id:i,t:p[0],a:p[1],y:+p[2],sp:p[3],dz:/^\d+$/.test(p[4]||'')?p[4]:'',it:/^\d+$/.test(p[5]||'')?p[5]:''}});
 const BYSP=new Map(SONGS.map(s=>[s.sp,s]));
 const DEC={1940:['#8a6a3f','#fff'],1950:['#7a5cc4','#fff'],1960:['#2f7fc9','#fff'],1970:['#f0b429','#1d1310'],1980:['#e0457b','#fff'],1990:['#159a83','#fff'],2000:['#ef6c2e','#fff'],2010:['#3d55d1','#fff'],2020:['#9cc93a','#1d1310']};
 const $=s=>document.querySelector(s);
@@ -423,146 +395,59 @@ const dec=y=>DEC[Math.min(2020,Math.max(1940,Math.floor(y/10)*10))];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const C={cur:null,shown:false};
 
-/* ---------- Spotify: login (PKCE) and remote playback ---------- */
-const REDIRECT=location.origin+location.pathname;
-const SCOPES='user-modify-playback-state user-read-playback-state';
-const CLIENT_ID='bfdc1ad3dea44fd883f077e619864342';
-const BUILTIN=/^[0-9a-f]{32}$/i.test(CLIENT_ID);
-const cid=()=>BUILTIN?CLIENT_ID:(store.get('qp-cid')||'');
-const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const loadTok=()=>{try{return JSON.parse(store.get('qp-tok'))}catch(e){return null}};
-const connected=()=>!!loadTok();
-const fail=(code,msg)=>Object.assign(new Error(msg||code),{code});
-async function login(id){
-  const ver=b64url(crypto.getRandomValues(new Uint8Array(48)));
-  const ch=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
-  try{sessionStorage.setItem('qp-ver',ver)}catch(e){}
-  store.set('qp-cid',id);
-  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:REDIRECT,code_challenge_method:'S256',code_challenge:ch,scope:SCOPES});
-}
-async function tokenReq(body){
-  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.access_token)throw fail('token',d.error_description||d.error||('HTTP '+r.status));
-  const old=loadTok()||{};
-  const t={a:d.access_token,r:d.refresh_token||old.r,e:Date.now()+((d.expires_in||3600)-60)*1000};
-  store.set('qp-tok',JSON.stringify(t));return t;
-}
-async function finishLogin(){
-  const p=new URLSearchParams(location.search),code=p.get('code'),err=p.get('error');
-  if(!code&&!err)return '';
-  history.replaceState(null,'',REDIRECT);
-  if(err)return 'Spotify no dio permiso ('+err+').';
-  let ver=null;try{ver=sessionStorage.getItem('qp-ver')}catch(e){}
-  if(!ver)return 'El inicio de sesión expiró. Toca Conectar Spotify otra vez.';
-  try{await tokenReq({grant_type:'authorization_code',code,redirect_uri:REDIRECT,client_id:cid(),code_verifier:ver});return ''}
-  catch(e){return 'No se pudo conectar: '+e.message}
-}
-async function access(){
-  let t=loadTok();if(!t)return null;
-  if(Date.now()>t.e){try{t=await tokenReq({grant_type:'refresh_token',refresh_token:t.r,client_id:cid()})}catch(e){store.del('qp-tok');return null}}
-  return t.a;
-}
-async function api(method,path,body){
-  const a=await access();if(!a)throw fail('login');
-  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+a,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
-  if(r.status===401){store.del('qp-tok');throw fail('login')}
-  const d=await r.json().catch(()=>null);
-  if(!r.ok)throw fail((d&&d.error&&d.error.reason)||String(r.status),(d&&d.error&&d.error.message)||('HTTP '+r.status));
-  return d;
-}
-async function device(){
-  const d=await api('GET','/me/player/devices');const l=(d&&d.devices)||[];
-  const dev=l.find(x=>x.is_active)||l.find(x=>x.type==='Smartphone')||l[0];
-  if(!dev)throw fail('nodev');return dev.id;
-}
-const MSG={
-  login:'Conecta tu Spotify para que suene la música.',
-  nodev:'Abre la app de Spotify en este celular, pon cualquier canción un segundo y vuelve a tocar Escuchar.',
-  NO_ACTIVE_DEVICE:'Abre la app de Spotify en este celular, pon cualquier canción un segundo y vuelve a tocar Escuchar.',
-  PREMIUM_REQUIRED:'Esta cuenta de Spotify no es Premium. Hace falta Premium para que Quisper elija la canción.',
-  '403':'Spotify todavía no deja usar esta cuenta con Quisper. Pide que agreguen tu correo de Spotify a Quisper (y revisa que la cuenta sea Premium), o conecta este celular con una cuenta ya agregada.'
-};
-const A={state:'idle',id:null,msg:'',src:'',dzUrl:'',dzFor:null};
-let dzOnly=false;            // Spotify refused this account: use Deezer previews for the session
+/* ---------- sound: 30-second previews, Deezer first and iTunes as backup ---------- */
+// Both services answer by JSONP (no CORS). Preview links can expire, so they are fetched
+// when the card is scanned and fetched again if playing fails.
+const A={state:'idle',id:null,msg:'',url:'',urlFor:null};
 const au=new Audio();au.preload='auto';
-au.onended=()=>{if(A.src==='dz'&&A.state==='playing'){A.state='idle';refreshDeck()}};
-const useDz=s=>!connected()||dzOnly;
-/* Deezer has no CORS, so ask for the track by JSONP. Its preview links are signed and expire:
-   fetch one when the card is scanned, and again if it fails. */
+au.onended=()=>{if(A.state==='playing'){A.state='idle';refreshDeck()}};
 let jpn=0;
-function dzPreview(s){return new Promise((ok,no)=>{
-  const cb='__dz'+(++jpn),sc=document.createElement('script');
+function jsonp(url){return new Promise((ok,no)=>{
+  const cb='__qp'+(++jpn),sc=document.createElement('script');
   const done=()=>{clearTimeout(tm);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()};
   const tm=setTimeout(()=>{done();no(new Error('timeout'))},9000);
-  window[cb]=d=>{done();d&&d.preview?ok(d.preview):no(new Error('nopreview'))};
+  window[cb]=d=>{done();ok(d)};
   sc.onerror=()=>{done();no(new Error('net'))};
-  sc.src='https://api.deezer.com/track/'+s.dz+'?output=jsonp&callback='+cb;document.head.appendChild(sc);
+  sc.src=url+'&callback='+cb;document.head.appendChild(sc);
 })}
-function prefetch(s){A.dzUrl='';A.dzFor=null;if(s.dz)dzPreview(s).then(u=>{if(A.id===s.id){A.dzUrl=u;A.dzFor=s.id}}).catch(()=>{})}
-function prep(s){au.pause();A.id=s.id;A.state='idle';A.msg='';A.src='';prefetch(s)}
-function toggle(){const s=song(A.id);if(!s)return;return useDz(s)?toggleDz(s):toggleSp(s)}
-async function toggleDz(s){
-  const was=A.state;
+async function fromDeezer(s){const d=await jsonp('https://api.deezer.com/track/'+s.dz+'?output=jsonp');if(d&&d.preview)return d.preview;throw new Error('deezer')}
+async function fromItunes(s){
+  for(const c of ['&country=pe','']){const d=await jsonp('https://itunes.apple.com/lookup?id='+s.it+c);const r=d&&d.results&&d.results[0];if(r&&r.previewUrl)return r.previewUrl}
+  throw new Error('itunes');
+}
+const sources=s=>[s.dz&&fromDeezer,s.it&&fromItunes].filter(Boolean);
+const hasPreview=s=>sources(s).length>0;
+async function firstUrl(s){for(const f of sources(s)){try{return await f(s)}catch(e){}}throw new Error('nopreview')}
+function prefetch(s){A.url='';A.urlFor=null;if(hasPreview(s))firstUrl(s).then(u=>{if(A.id===s.id){A.url=u;A.urlFor=s.id}}).catch(()=>{})}
+function prep(s){au.pause();A.id=s.id;A.state='idle';A.msg='';prefetch(s)}
+async function toggle(){
+  const s=song(A.id);if(!s)return;const was=A.state;
   if(was==='playing'){au.pause();A.state='paused';refreshDeck();return}
   if(was==='paused'){A.state='playing';refreshDeck();au.play().catch(()=>{A.state='paused';refreshDeck()});return}
-  if(!s.dz){A.msg='Esta canción no tiene adelanto. Solo suena con Spotify Premium.';refreshDeck();return}
-  A.msg='';A.src='dz';
-  let p=null;
+  if(!hasPreview(s))return;
+  A.msg='';let p=null;
   // play() must start inside the tap on iPhone: use the link fetched at scan time if we have it
-  if(A.dzUrl&&A.dzFor===s.id){au.src=A.dzUrl;p=au.play()}
+  if(A.url&&A.urlFor===s.id){au.src=A.url;p=au.play()}
   A.state='loading';refreshDeck();
   try{
-    try{if(!p)throw 0;await p}
-    catch(e){if(e&&e.name==='NotAllowedError')throw e;const u=await dzPreview(s);A.dzUrl=u;A.dzFor=s.id;au.src=u;await au.play()}
+    let ok=false;
+    if(p){try{await p;ok=true}catch(e){if(e&&e.name==='NotAllowedError')throw e}}
+    if(!ok){let last=null;
+      for(const f of sources(s)){try{const u=await f(s);au.src=u;await au.play();A.url=u;A.urlFor=s.id;ok=true;break}
+        catch(e){last=e;if(e&&e.name==='NotAllowedError')throw e}}
+      if(!ok)throw last||new Error('nopreview')}
     A.state='playing';
-  }catch(e){A.state='idle';A.dzUrl='';
-    A.msg=e&&e.name==='NotAllowedError'?'Toca Escuchar otra vez.':'No se pudo cargar el adelanto. Revisa tu internet y prueba otra vez.'}
+  }catch(e){A.state='idle';A.url='';
+    A.msg=e&&e.name==='NotAllowedError'?'Toca Escuchar otra vez.':'No se pudo cargar la canción. Revisa tu internet y prueba otra vez.'}
   if(A.id===s.id)refreshDeck();
 }
-async function toggleSp(s){
-  const was=A.state;A.state='loading';A.msg='';A.src='sp';refreshDeck();
-  try{
-    const dev=await device();
-    if(was==='playing'){await api('PUT','/me/player/pause?device_id='+encodeURIComponent(dev));A.state='paused'}
-    else if(was==='paused'){await api('PUT','/me/player/play?device_id='+encodeURIComponent(dev));A.state='playing'}
-    else{await api('PUT','/me/player/play?device_id='+encodeURIComponent(dev),{uris:['spotify:track:'+s.sp]});A.state='playing'}
-  }catch(e){
-    A.state=was==='playing'?'playing':(was==='paused'?'paused':'idle');
-    if((e.code==='403'||e.code==='PREMIUM_REQUIRED')&&was==='idle'){dzOnly=true;A.state='idle';A.src='';
-      A.msg='Spotify no deja usar esta cuenta con Quisper. Toca Escuchar para oír un adelanto de 30 segundos.'}
-    else{A.msg=MSG[e.code]||('Spotify no respondió: '+e.message+'. Prueba otra vez.');if(e.code==='login')updSp()}
-  }
-  if(A.id===s.id)refreshDeck();
-}
-function stopAudio(){
-  if(A.src==='sp'&&A.state==='playing')device().then(d=>api('PUT','/me/player/pause?device_id='+encodeURIComponent(d))).catch(()=>{});
-  au.pause();A.state='idle';A.id=null;A.msg='';A.src='';
-}
+function stopAudio(){au.pause();A.state='idle';A.id=null;A.msg=''}
 function playButtons(){
   const s=song(A.id);
-  if(s&&useDz(s)&&!s.dz)return `<button class="play" type="button" data-sp="1">Conectar Spotify</button><p class="alt" style="flex-basis:100%">${esc(A.msg||'Esta canción no tiene adelanto. Solo suena con Spotify Premium.')}</p>`;
+  if(s&&!hasPreview(s))return `<p class="alt" style="flex-basis:100%">Esta carta no tiene canción disponible. Adivinen sin música o pasen a otra.</p>`;
   const lbl={idle:'▶ Escuchar',loading:'Un momento…',playing:'❚❚ Pausa',paused:'▶ Seguir'}[A.state];
   return `<button class="play" id="play" type="button" ${A.state==='loading'?'disabled':''}>${lbl}</button>${A.msg?`<p class="alt" style="flex-basis:100%">${esc(A.msg)}</p>`:''}`;
 }
-function updSp(){const on=connected();$('#spLbl').textContent=on?'Spotify conectado':'Conectar Spotify';$('#spBtn').classList.toggle('on',on)}
-function openSp(msg){
-  $('#redir').textContent=REDIRECT;$('#cid').value=cid();
-  $('#spSetup').hidden=BUILTIN;$('#spDone').hidden=!BUILTIN;
-  const e=$('#spErr');e.hidden=!msg;e.textContent=msg||'';
-  $('#spOut').hidden=!connected();$('#spGo').hidden=BUILTIN;$('#spPanel').hidden=false;
-}
-function connect(){if(BUILTIN&&!connected())login(CLIENT_ID);else openSp()}
-$('#spBtn').onclick=connect;
-$('#spCancel').onclick=()=>{$('#spPanel').hidden=true};
-$('#spOut').onclick=()=>{store.del('qp-tok');$('#spPanel').hidden=true;updSp();A.msg='';refreshDeck()};
-$('#copyRedir').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);$('#copyRedir').textContent='Copiado'}catch(e){$('#copyRedir').textContent='Cópialo a mano'}};
-$('#spForm').onsubmit=e=>{
-  e.preventDefault();const id=$('#cid').value.trim();
-  if(!/^[0-9a-f]{32}$/i.test(id)){const er=$('#spErr');er.hidden=false;er.textContent='El Client ID tiene 32 letras y números. Revisa que esté completo.';return}
-  if(location.protocol!=='https:'&&location.hostname!=='127.0.0.1'){const er=$('#spErr');er.hidden=false;er.textContent='Spotify solo funciona con Quisper publicado en internet (https), no abriendo el archivo.';return}
-  login(id);
-};
 
 /* ---------- drawing ---------- */
 function sleeve(id,cls=''){
@@ -585,7 +470,6 @@ function vinyl(label,spin){
 }
 function bindDeck(){
   const b=$('#play');if(b)b.onclick=toggle;
-  document.querySelectorAll('[data-sp]').forEach(x=>x.onclick=connect);
 }
 function refreshDeck(){deckCards()}
 
@@ -594,7 +478,7 @@ function deckCards(){
   const s=C.cur!==null?song(C.cur):null;let info;
   const scanIco=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>`;
   if(!s)info=`<h2>Escanea una carta</h2><p>La canción sonará sin que Quisper muestre el título.</p><div class="row"><button class="play" id="scanBtn" type="button">${scanIco}Escanear carta</button></div>`;
-  else if(!C.shown)info=`<h2>¿De qué año es?</h2>${A.state==='playing'?`<span class="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>${A.src==='dz'?'Adelanto de 30 segundos':'Sonando en Spotify'}</span>`:''}<div class="row">${playButtons()}</div><div class="row"><button class="play ghost" id="revealC" type="button">Revelar</button><button class="play ghost" id="scanBtn" type="button">Otra carta</button></div>`;
+  else if(!C.shown)info=`<h2>¿De qué año es?</h2>${A.state==='playing'?`<span class="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Sonando · 30 segundos</span>`:''}<div class="row">${playButtons()}</div><div class="row"><button class="play ghost" id="revealC" type="button">Revelar</button><button class="play ghost" id="scanBtn" type="button">Otra carta</button></div>`;
   else{const[bg,fg]=dec(s.y);info=`<div class="reveal" style="background:${bg};color:${fg}"><div class="yr">${s.y}</div><h2>${esc(s.t)}</h2><p>${esc(s.a)}</p></div><div class="row"><button class="play" id="scanBtn" type="button">${scanIco}Escanear otra</button></div>`}
   const d=$('#deck');d.classList.toggle('playing',A.state==='playing');
   d.innerHTML=`<div>${vinyl(s&&C.shown?String(s.y):'?',A.state==='playing')}</div><div class="info">${info}</div>`;
@@ -605,7 +489,7 @@ function deckCards(){
 function renderCards(){
   deckCards();
   $('#board').innerHTML=`<h2>Cómo se juega</h2><p class="sub">Nadie ve la canción hasta que la revelan.</p>
-   <ol class="steps"><li><span>Toca <strong>Escanear carta</strong> y apunta al QR.</span></li><li><span>Toca <strong>Escuchar</strong>: suena la canción.</span></li><li><span>Coloca la carta en tu fila, sin voltearla, donde creas que va.</span></li><li><span>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</span></li></ol><p class="hint">Suena un adelanto de 30 segundos. Si tu cuenta de Spotify Premium está habilitada en Quisper, toca <strong>Conectar Spotify</strong> arriba y escucharás la canción completa.</p>`;
+   <ol class="steps"><li><span>Toca <strong>Escanear carta</strong> y apunta al QR.</span></li><li><span>Toca <strong>Escuchar</strong>: suena la canción.</span></li><li><span>Coloca la carta en tu fila, sin voltearla, donde creas que va.</span></li><li><span>Toca <strong>Revelar</strong> y voltea la carta para comprobarlo. Luego, a seguir con las reglas de su mesa.</span></li></ol>`;
 
 }
 function pickCard(s){C.cur=s.id;C.shown=false;prep(s);renderCards()}
@@ -686,9 +570,9 @@ $('#photo').onchange=async e=>{
 };
 
 /* ---------- start ---------- */
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#spPanel').hidden=true;if(!$('#scan').hidden){closeScan();refreshDeck()}}});
-updSp();renderCards();
-finishLogin().then(msg=>{updSp();refreshDeck();if(msg)openSp(msg)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scan').hidden){closeScan();refreshDeck()}});
+['qp-tok','qp-cid'].forEach(store.del);  // old Spotify login, no longer used
+renderCards();
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
