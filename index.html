@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#b3122e">
 <title>Quisper</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="iconos/favicon-64.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quisper">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Outfit:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="estilos.css">
@@ -13,6 +20,7 @@
 <header class="band">
   <div class="top">
     <div><h1>Quisper</h1><p>Canciones peruanas de 1913 a hoy. Escanea la carta, escucha sin ver el título y adivina el año.</p></div>
+    <button class="btn light" id="installBtn" type="button" hidden>Instalar Quisper</button>
   </div>
 </header>
 <div class="band">
@@ -34,6 +42,18 @@
         <button class="btn" id="scanClose" type="button" style="color:#fff">Cancelar</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="ov" id="iosHelp" hidden>
+  <div class="card">
+    <h2>Instalar Quisper</h2>
+    <ol>
+      <li>Toca el botón <strong>Compartir</strong> de Safari (el cuadrado con una flecha hacia arriba).</li>
+      <li>Elige <strong>Agregar a inicio</strong> y luego <strong>Agregar</strong>.</li>
+    </ol>
+    <p style="margin:0">Quisper quedará con su ícono en tu pantalla de inicio y se abrirá en pantalla completa.</p>
+    <div class="acts"><button class="btn" type="button" id="iosClose">Entendido</button></div>
   </div>
 </div>
 

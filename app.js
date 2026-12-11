@@ -1,5 +1,24 @@
 /* Quisper: scan a card's QR, play a 30-second preview without showing the title, reveal the year.
    The song list is loaded from canciones.txt (title|artist|year|spotifyId|deezerId|itunesId). */
+/* ---------- install on the home screen ---------- */
+{
+  const btn=document.getElementById('installBtn');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let deferred=null;
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // Android / Chrome: the browser offers installation through this event
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false});
+  addEventListener('appinstalled',()=>{deferred=null;btn.hidden=true});
+  // iPhone / iPad: Safari has no install event, so explain the Share → Add to Home Screen steps
+  if(ios&&!standalone)btn.hidden=false;
+  btn.onclick=async()=>{
+    if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;btn.hidden=true}
+    else if(ios)document.getElementById('iosHelp').hidden=false;
+  };
+  document.getElementById('iosClose').onclick=()=>{document.getElementById('iosHelp').hidden=true};
+}
+
 (async()=>{
 let RAW='';
 try{const r=await fetch('canciones.txt',{cache:'no-cache'});if(!r.ok)throw 0;RAW=await r.text()}
