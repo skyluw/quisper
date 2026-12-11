@@ -14,6 +14,7 @@ En línea: https://quisper.netlify.app
   - El sonido sale de Deezer y, si falla, de iTunes. Un id vacío significa que no está en ese servicio.
 - `jsQR.js`: lector de QR ([jsQR 1.4.0](https://github.com/cozmo/jsQR), licencia Apache 2.0), guardado aquí para no depender de otro sitio.
 - `netlify.toml`: le dice a Netlify que publique la carpeta tal cual.
+- `manifest.webmanifest`, `sw.js` e `iconos/`: permiten instalar Quisper en la pantalla de inicio y abrirlo sin señal. `sw.js` siempre busca primero la versión nueva en internet.
 
 ## Hacer un cambio
 
