@@ -6,14 +6,18 @@ En línea: https://quisper.netlify.app
 
 ## Archivos
 
-- `index.html`: la página que publica Netlify. Se genera; no se edita a mano.
-- `fuente/template.html`: diseño y código de la página.
-- `fuente/data.txt`: una canción por línea, `título|artista|año|id de Spotify|id de Deezer|id de iTunes`. El id de Spotify es el que trae el QR de la carta y sirve para reconocerla; el sonido sale de Deezer y, si falla, de iTunes.
-- `fuente/build.py`: junta la plantilla y la lista y escribe `index.html`.
+- `index.html`: la estructura de la página.
+- `estilos.css`: colores, letras y diseño.
+- `app.js`: escáner de QR, sonido y revelar.
+- `canciones.txt`: una carta por línea, `título|artista|año|id de Spotify|id de Deezer|id de iTunes`.
+  - El id de Spotify es el que trae el QR de la carta y sirve para reconocerla.
+  - El sonido sale de Deezer y, si falla, de iTunes. Un id vacío significa que no está en ese servicio.
+- `jsQR.js`: lector de QR ([jsQR 1.4.0](https://github.com/cozmo/jsQR), licencia Apache 2.0), guardado aquí para no depender de otro sitio.
+- `netlify.toml`: le dice a Netlify que publique la carpeta tal cual.
 
 ## Hacer un cambio
 
-1. Edita `fuente/template.html` o `fuente/data.txt`.
-2. Ejecuta `python fuente/build.py`.
-3. Haz commit y push: Netlify publica solo.
+1. Edita el archivo que corresponda; por ejemplo, para corregir un año, la línea de esa carta en `canciones.txt`.
+2. Haz commit y push a `main`: Netlify publica solo.
 
+No hace falta ningún paso de armado.
